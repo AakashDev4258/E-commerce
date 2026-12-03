@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TechNova - Smarter Life in Your Hands</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+:root{--green:#0f7a4a;--green-l:#e7f4ee;--ink:#111;--muted:#6b7280;--card:#f4f7f5;--radius:16px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:#fff;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+
+/* Top bar */
+.topbar{background:#0b1f16;color:#fff;font-size:13px;display:flex;justify-content:space-around;flex-wrap:wrap;gap:8px;padding:8px 5%}
+
+/* Header */
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 5%;position:sticky;top:0;z-index:20;background:rgba(255,255,255,.85);backdrop-filter:blur(12px);box-shadow:0 1px 0 #eee}
+.logo{font-weight:800;font-size:22px;color:var(--green);display:flex;align-items:center;gap:8px}
+.logo i{display:inline-block;width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,var(--green),#2bb673);transform:rotate(-12deg)}
+nav a{margin:0 12px;font-weight:500;color:#333;transition:color .2s}
+nav a:hover,nav a.active{color:var(--green)}
+.search{flex:1;max-width:280px;background:#f2f4f3;border-radius:24px;padding:10px 16px;color:var(--muted);font-size:14px}
+.cart{position:relative;font-size:20px;cursor:pointer;margin-left:10px}
+.badge{position:absolute;top:-8px;right:-10px;background:var(--green);color:#fff;border-radius:50%;font-size:11px;width:18px;height:18px;display:grid;place-items:center}
+
+/* Hero */
+.hero{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:24px;padding:50px 5%;background:linear-gradient(135deg,#f3faf6,#dff0e7);min-height:560px}
+.tag{display:inline-block;border:1px solid #bbb;padding:6px 14px;border-radius:20px;font-size:13px;background:#fff}
+.hero h1{font-size:clamp(40px,6vw,66px);line-height:1.05;margin:18px 0}
+.hero h1 span{color:var(--green)}
+.hero p{color:#444;font-size:18px;margin-bottom:24px}
+.btns{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-block;padding:14px 24px;border-radius:30px;font-weight:600;border:2px solid var(--green);cursor:pointer;background:none;font-size:15px;transition:transform .2s,box-shadow .2s;color:var(--ink)}
+.btn.primary{background:var(--green);color:#fff}
+.btn:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(15,122,74,.25)}
+.features{display:flex;gap:22px;margin-top:28px;font-size:14px;color:#333;flex-wrap:wrap}
+#hero3d{width:100%;height:440px;display:block;border-radius:24px;cursor:grab}
+
+/* Sections */
+section{padding:44px 5%}
+.sec-head{display:flex;justify-content:space-between;align-items:end;margin-bottom:22px}
+.sec-head h2{font-size:28px}
+.sec-head a{color:var(--green);font-weight:600;font-size:14px}
+
+/* 3D tilt cards */
+.grid{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));perspective:1000px}
+.card{background:var(--card);border-radius:var(--radius);padding:24px;text-align:center;transform-style:preserve-3d;transition:transform .15s ease-out,box-shadow .3s;box-shadow:0 10px 25px rgba(0,0,0,.06);cursor:pointer;will-change:transform}
+.card:hover{box-shadow:0 25px 45px rgba(0,0,0,.14)}
+.card .emoji{font-size:64px;display:block;margin-bottom:14px;transform:translateZ(40px)}
+.card h3{font-size:17px;transform:translateZ(25px)}
+
+/* Product cards */
+.products{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));perspective:1000px}
+.product{background:#fff;border:1px solid #eee;border-radius:var(--radius);padding:16px;position:relative;transform-style:preserve-3d;transition:transform .15s ease-out,box-shadow .3s;box-shadow:0 6px 18px rgba(0,0,0,.05);will-change:transform}
+.product:hover{box-shadow:0 22px 40px rgba(0,0,0,.12)}
+.product .img{background:var(--card);border-radius:12px;height:170px;display:flex;align-items:center;justify-content:center;font-size:90px;transform:translateZ(50px)}
+.discount{position:absolute;top:24px;left:24px;background:var(--green);color:#fff;font-size:12px;font-weight:700;padding:4px 9px;border-radius:8px;transform:translateZ(70px)}
+.product h4{margin-top:14px;font-size:15px}
+.stars{color:#f5a623;font-size:12px;margin:4px 0}
+.price{font-weight:800;font-size:17px}
+.price s{color:#999;font-weight:400;font-size:13px;margin-left:6px}
+.add{width:100%;margin-top:12px;padding:11px;border:0;border-radius:10px;background:var(--green);color:#fff;font-weight:600;cursor:pointer;transition:background .2s}
+.add:hover{background:#0a5c37}
+
+/* Offer banner */
+.offer{margin:0 5%;border-radius:24px;padding:40px;background:linear-gradient(120deg,#f1faf5,#cde9da);display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;overflow:hidden}
+.offer .pill{background:#fff;padding:6px 14px;border-radius:20px;font-size:13px;display:inline-block}
+.offer h2{font-size:clamp(34px,5vw,52px);margin:12px 0}
+.offer h2 span{color:var(--green)}
+#offer3d{width:360px;height:260px;max-width:100%}
+
+/* Trust strip */
+.trust{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;padding:30px 5%;text-align:center}
+.trust div{font-size:14px}
+.trust b{display:block;font-size:15px;margin-bottom:4px}
+
+/* Newsletter */
+.news{margin:10px 5% 0;background:#0b1f16;color:#fff;border-radius:20px;padding:26px 30px;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+.news form{display:flex;flex:1;min-width:260px;max-width:520px;background:#fff;border-radius:30px;overflow:hidden}
+.news input{flex:1;border:0;padding:14px 18px;outline:none;font-size:14px}
+.news button{border:0;background:var(--green);color:#fff;padding:0 26px;font-weight:600;cursor:pointer}
+
+/* Footer */
+footer{background:#0b1f16;color:#cfd8d3;padding:50px 5% 24px;margin-top:40px;font-size:14px}
+.foot{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:30px}
+footer h5{color:#fff;margin-bottom:12px;font-size:15px}
+footer p,footer a{display:block;margin-bottom:8px}
+footer a:hover{color:#fff}
+.copy{border-top:1px solid #1d3a2c;margin-top:30px;padding-top:18px;text-align:center;font-size:13px}
+
+@media (max-width:860px){
+  .hero{grid-template-columns:1fr}
+  nav{display:none}
+  .search{display:none}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <span>Free Delivery on Orders Above $50</span>
+  <span>Secure Payments</span>
+  <span>24/7 Customer Support</span>
+</div>
+
+<header>
+  <div class="logo"><i></i>Buying.com</div>
+  <nav>
+    <a class="active" href="#">Home</a>
+    <a href="#shop">Shop</a>
+    <a href="#categories">Categories</a>
+    <a href="#">About</a>
+    <a href="#">Contact</a>
+  </nav>
+  <div class="search">Search for products...</div>
+  <div class="cart" title="Cart">🛒<span class="badge" id="count">0</span></div>
+</header>
+
+<!-- Hero with Three.js 3D product -->
+<div class="hero">
+  <div>
+    <span class="tag">Smart Tech 2026</span>
+    <h1>Smarter Life<br><span>in Your Hands</span></h1>
+    <p>Explore the latest smartwatches, headphones and earbuds.</p>
+    <div class="btns">
+      <a class="btn primary" href="#shop">Shop Now →</a>
+      <a class="btn" href="#categories">Explore Collection</a>
+    </div>
+    <div class="features">
+      <span>⚡ Long Battery Life</span>
+      <span>🛡️ Premium Quality</span>
+      <span>🎧 24/7 Support</span>
+    </div>
+  </div>
+  <canvas id="hero3d"></canvas>
+</div>
+
+<!-- Categories -->
+<section id="categories">
+  <div class="sec-head"><h2>Shop by Category</h2><a href="#">View All Categories →</a></div>
+  <div class="grid">
+    <div class="card"><span class="emoji">⌚</span><h3>Smartwatches</h3></div>
+    <div class="card"><span class="emoji">🎧</span><h3>Headphones</h3></div>
+    <div class="card"><span class="emoji">🎵</span><h3>Earbuds</h3></div>
+    <div class="card"><span class="emoji">🔌</span><h3>Accessories</h3></div>
+  </div>
+</section>
+
+<!-- Best sellers -->
+<section id="shop" style="padding-top:10px">
+  <div class="sec-head"><h2>Best Sellers</h2><a href="#">View All Products →</a></div>
+  <div class="products">
+    <div class="product">
+      <span class="discount">-20%</span>
+      <div class="img">⌚</div>
+      <h4>Smart Watch Series 10</h4>
+      <div class="stars">★★★★☆ 4.8 (1.2k)</div>
+      <div class="price">$79.99 <s>$99.99</s></div>
+      <button class="add">Add to Cart</button>
+    </div>
+    <div class="product">
+      <span class="discount">-15%</span>
+      <div class="img">🎧</div>
+      <h4>Wireless Headphones Pro</h4>
+      <div class="stars">★★★★★ 4.7 (856)</div>
+      <div class="price">$59.99 <s>$69.99</s></div>
+      <button class="add">Add to Cart</button>
+    </div>
+    <div class="product">
+      <span class="discount">-25%</span>
+      <div class="img">🎵</div>
+      <h4>AirPods Pro</h4>
+      <div class="stars">★★★★☆ 4.8 (973)</div>
+      <div class="price">$149.99 <s>$199.99</s></div>
+      <button class="add">Add to Cart</button>
+    </div>
+    <div class="product">
+      <span class="discount">-18%</span>
+      <div class="img">⌚</div>
+      <h4>Fitness Smart Band</h4>
+      <div class="stars">★★★★☆ 4.6 (728)</div>
+      <div class="price">$49.99 <s>$59.99</s></div>
+      <button class="add">Add to Cart</button>
+    </div>
+  </div>
+</section>
+
+<!-- Offer banner with 3D spin -->
+<div class="offer">
+  <div>
+    <span class="pill">Limited Time Offer</span>
+    <h2>Up to <span>40%</span> OFF</h2>
+    <p>On Smartwatches, Headphones &amp; Earbuds</p>
+    <a class="btn primary" style="margin-top:18px;display:inline-block" href="#shop">Shop the Deal →</a>
+  </div>
+  <canvas id="offer3d"></canvas>
+</div>
+
+<!-- Trust strip -->
+<div class="trust">
+  <div><b>🚚 Free Shipping</b>On orders over $50</div>
+  <div><b>🛡️ Secure Checkout</b>Your data is safe</div>
+  <div><b>🔁 Easy Returns</b>30-day return policy</div>
+  <div><b>🎧 24/7 Support</b>We're here to help</div>
+</div>
+
+<!-- Newsletter -->
+<div class="news">
+  <div>
+    <h3>Join Our Newsletter</h3>
+    <p style="font-size:14px;color:#b8cbc1">Get exclusive deals and the latest updates.</p>
+  </div>
+  <form id="newsletter">
+    <input type="email" placeholder="Enter your email address" required>
+    <button type="submit">Subscribe</button>
+  </form>
+</div>
+
+<footer>
+  <div class="foot">
+    <div>
+      <h5>Buying.com</h5>
+      <p>Smart Tech. Better Life.</p>
+    </div>
+    <div>
+      <h5>Quick Links</h5>
+      <a href="#">Home</a><a href="#shop">Shop</a><a href="#">About</a><a href="#">Contact</a>
+    </div>
+    <div>
+      <h5>Categories</h5>
+      <a href="#">Smartwatches</a><a href="#">Headphones</a><a href="#">Earbuds</a><a href="#">Accessories</a>
+    </div>
+    <div>
+      <h5>Customer Care</h5>
+      <a href="#">FAQs</a><a href="#">Shipping Info</a><a href="#">Returns &amp; Exchanges</a><a href="#">Track Order</a>
+    </div>
+    <div>
+      <h5>Contact Us</h5>
+      <p>hello@Buying.com</p>
+      <p>+1 555 123 4567</p>
+      <p>123 Tech Street, New York, NY</p>
+    </div>
+  </div>
+  <div class="copy">© 2026 TechNova. All rights reserved. &nbsp;|&nbsp; Privacy Policy &nbsp;|&nbsp; Terms of Service</div>
+</footer>
+
+<script>
+/* ---------- Helper: build a product group (headphones + watch + earbuds) ---------- */
+function buildProductScene(canvas) {
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+  camera.position.set(0, 1.6, 8.5);
+
+  function resize() {
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  scene.add(new THREE.AmbientLight(0xffffff, 0.7));
+  const key = new THREE.DirectionalLight(0xffffff, 1.1);
+  key.position.set(3, 5, 4);
+  scene.add(key);
+  const glow = new THREE.PointLight(0x2bb673, 1.6, 20);
+  glow.position.set(-3, 2, 3);
+  scene.add(glow);
+
+  const black = new THREE.MeshStandardMaterial({ color: 0x151515, roughness: 0.35, metalness: 0.4 });
+  const white = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.15, metalness: 0.1 });
+  const green = new THREE.MeshStandardMaterial({ color: 0x0f7a4a, roughness: 0.5 });
+  const screen = new THREE.MeshStandardMaterial({ color: 0x2bb673, emissive: 0x0f7a4a, emissiveIntensity: 0.6, roughness: 0.2 });
+
+  const product = new THREE.Group();
+  scene.add(product);
+
+  /* Headphones */
+  const band = new THREE.Mesh(new THREE.TorusGeometry(1.6, 0.12, 16, 64, Math.PI), black);
+  band.position.set(0, 1.2, 0);
+  product.add(band);
+  [-1.6, 1.6].forEach(x => {
+    const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.45, 40), black);
+    cup.rotation.z = Math.PI / 2;
+    cup.position.set(x, 1.2, 0);
+    product.add(cup);
+    const pad = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.5, 40), green);
+    pad.rotation.z = Math.PI / 2;
+    pad.position.set(x, 1.2, 0);
+    product.add(pad);
+  });
+
+  /* Smartwatch */
+  const watch = new THREE.Group();
+  const strap = new THREE.Mesh(new THREE.BoxGeometry(1.0, 2.2, 0.2), black);
+  strap.position.set(0, 0, -0.05);
+  watch.add(strap);
+  const face = new THREE.Mesh(new THREE.BoxGeometry(1.15, 1.3, 0.4), black);
+  watch.add(face);
+  const display = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 1.1), screen);
+  display.position.set(0, 0, 0.21);
+  watch.add(display);
+  watch.position.set(-2.4, -0.9, 1.2);
+  watch.rotation.y = 0.5;
+  product.add(watch);
+
+  /* Earbuds case + buds */
+  const caseGroup = new THREE.Group();
+  const caseMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.85, 0.5, 48), white);
+  caseMesh.rotation.x = Math.PI / 2;
+  caseGroup.add(caseMesh);
+  [-0.35, 0.35].forEach(x => {
+    const bud = new THREE.Mesh(new THREE.SphereGeometry(0.32, 32, 32), white);
+    bud.scale.set(1, 1.2, 1);
+    bud.position.set(x, 0.3, 0.1);
+    caseGroup.add(bud);
+  });
+  caseGroup.position.set(2.6, -1.0, 1.0);
+  product.add(caseGroup);
+
+  /* Platform */
+  const platform = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.4, 0.25, 64), white);
+  platform.position.y = -2.3;
+  scene.add(platform);
+
+  /* Pointer interaction */
+  let targetX = 0, targetY = 0;
+  canvas.addEventListener('pointermove', e => {
+    const r = canvas.getBoundingClientRect();
+    targetX = ((e.clientX - r.left) / r.width - 0.5) * 1.2;
+    targetY = ((e.clientY - r.top) / r.height - 0.5) * 0.6;
+  });
+  canvas.addEventListener('pointerleave', () => { targetX = 0; targetY = 0; });
+
+  function animate(t) {
+    requestAnimationFrame(animate);
+    product.rotation.y += 0.003 + (targetX - product.rotation.y) * 0.01 * 0;
+    product.rotation.x += (targetY - product.rotation.x) * 0.05;
+    product.position.y = Math.sin(t * 0.0012) * 0.12;
+    watch.rotation.z = Math.sin(t * 0.001) * 0.05;
+    renderer.render(scene, camera);
+  }
+  requestAnimationFrame(animate);
+}
+
+buildProductScene(document.getElementById('hero3d'));
+
+/* Offer banner: a smaller 3D scene that spins faster */
+(function () {
+  const canvas = document.getElementById('offer3d');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
+  camera.position.set(0, 0.5, 9);
+  scene.add(new THREE.AmbientLight(0xffffff, 0.8));
+  const l = new THREE.DirectionalLight(0xffffff, 1);
+  l.position.set(2, 4, 5);
+  scene.add(l);
+
+  const black = new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.3, metalness: 0.5 });
+  const white = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.2 });
+  const screen = new THREE.MeshStandardMaterial({ color: 0x0f7a4a, emissive: 0x0f7a4a, emissiveIntensity: 0.5 });
+
+  const g = new THREE.Group();
+  scene.add(g);
+  const body = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.9, 0.5), black);
+  g.add(body);
+  const scr = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 1.6), screen);
+  scr.position.z = 0.26;
+  g.add(scr);
+  const bud = new THREE.Mesh(new THREE.SphereGeometry(0.45, 32, 32), white);
+  bud.position.set(2.4, -0.6, 0.5);
+  g.add(bud);
+
+  function resize() {
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  function animate() {
+    requestAnimationFrame(animate);
+    g.rotation.y += 0.01;
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+
+/* ---------- 3D tilt effect on cards ---------- */
+document.querySelectorAll('.card, .product').forEach(el => {
+  el.addEventListener('mousemove', e => {
+    const r = el.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - 0.5;
+    const y = (e.clientY - r.top) / r.height - 0.5;
+    el.style.transform = `rotateY(${x * 18}deg) rotateX(${-y * 18}deg) translateZ(14px)`;
+  });
+  el.addEventListener('mouseleave', () => { el.style.transform = ''; });
+});
+
+/* ---------- Cart ---------- */
+let cartCount = 0;
+const badge = document.getElementById('count');
+document.querySelectorAll('.add').forEach(btn => {
+  btn.addEventListener('click', () => {
+    cartCount++;
+    badge.textContent = cartCount;
+    btn.textContent = 'Added ✓';
+    setTimeout(() => (btn.textContent = 'Add to Cart'), 1200);
+  });
+});
+
+/* ---------- Newsletter ---------- */
+document.getElementById('newsletter').addEventListener('submit', e => {
+  e.preventDefault();
+  e.target.querySelector('input').value = '';
+  alert('Thanks for subscribing!');
+});
+</script>
+</body>
+</html>
